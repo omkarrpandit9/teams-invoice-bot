@@ -1,0 +1,14 @@
+# Railway.app deployment configuration
+# This file tells Railway how to deploy your Teams bot
+
+[build]
+    # Build command (if needed)
+    builder = "nixpacks"
+
+[deploy]
+    # Start command
+    startCommand = "python teams_integration/teams_bot_server.py"
+    
+[env]
+    # Environment variables
+    PORT = "8080"

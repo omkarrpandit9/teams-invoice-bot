@@ -1,0 +1,92 @@
+{
+  "name": "Teams Copilot Invoice Creation Flow - Multi-User",
+  "description": "Power Automate flow to trigger invoice creation from Teams Copilot - Supports multiple users",
+  "trigger": {
+    "type": "Teams Copilot",
+    "description": "When any user asks to create invoice in Teams",
+    "scope": "team_channel",
+    "permissions": ["all_team_members"]
+  },
+  "steps": [
+    {
+      "name": "Parse Teams Request",
+      "type": "Compose",
+      "inputs": {
+        "sale_price": "@{triggerBody()?['sale_price']}",
+        "customer_id": "@{triggerBody()?['customer_id']}",
+        "vehicle_vin": "@{triggerBody()?['vehicle_vin']}",
+        "taxes": "@{triggerBody()?['taxes']}",
+        "fees": "@{triggerBody()?['fees']}",
+        "trade_in": "@{triggerBody()?['trade_in']}"
+      }
+    },
+    {
+      "name": "Execute Invoice Script",
+      "type": "PowerShell",
+      "inputs": {
+        "script": "python \"c:\\Users\\omkarpandit\\ERP Repo New\\ERP_Tests\\CustomerInvoice\\teams_integration\\teams_copilot_invoice_trigger.py\" --sale-price @{outputs('Parse Teams Request')['sale_price']} --json-output"
+      }
+    },
+    {
+      "name": "Parse Invoice Result",
+      "type": "Parse JSON",
+      "inputs": {
+        "content": "@{outputs('Execute Invoice Script')['body']}",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "success": {"type": "boolean"},
+            "invoice_number": {"type": "string"},
+            "total_amount": {"type": "number"},
+            "customer_name": {"type": "string"},
+            "vehicle_info": {"type": "string"},
+            "message": {"type": "string"}
+          }
+        }
+      }
+    },
+    {
+      "name": "Send Teams Response",
+      "type": "Teams - Send Message",
+      "inputs": {
+        "recipient": "@{triggerBody()?['user']}",
+        "message": {
+          "type": "AdaptiveCard",
+          "body": [
+            {
+              "type": "TextBlock",
+              "text": "🧾 Invoice Creation Result",
+              "weight": "Bolder",
+              "size": "Medium"
+            },
+            {
+              "type": "FactSet",
+              "facts": [
+                {
+                  "title": "Status:",
+                  "value": "@{if(outputs('Parse Invoice Result')['success'], '✅ Success', '❌ Failed')}"
+                },
+                {
+                  "title": "Invoice #:",
+                  "value": "@{outputs('Parse Invoice Result')['invoice_number']}"
+                },
+                {
+                  "title": "Total Amount:",
+                  "value": "$@{outputs('Parse Invoice Result')['total_amount']}"
+                },
+                {
+                  "title": "Customer:",
+                  "value": "@{outputs('Parse Invoice Result')['customer_name']}"
+                },
+                {
+                  "title": "Vehicle:",
+                  "value": "@{outputs('Parse Invoice Result')['vehicle_info']}"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

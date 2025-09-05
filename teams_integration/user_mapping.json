@@ -1,0 +1,24 @@
+{
+  "user_mappings": {
+    "Omkar.Pandit@coxautoinc.com": {
+      "cox_user_id": "omkar.pandit@coxmgmt-nonprod.com",
+      "display_name": "Omkar Pandit",
+      "permissions": ["create_invoice", "view_reports", "admin"],
+      "default_environment": "E2ENext",
+      "default_company": "Nissan"
+    },
+    "john.smith@coxautoinc.com": {
+      "cox_user_id": "john.smith@coxmgmt-nonprod.com", 
+      "display_name": "John Smith",
+      "permissions": ["create_invoice"],
+      "default_environment": "E2ENext",
+      "default_company": "Chevrolet"
+    }
+  },
+  "settings": {
+    "enable_audit_logging": true,
+    "require_authorization": true,
+    "default_permissions": ["create_invoice"],
+    "max_sale_price": 50000
+  }
+}
